@@ -76,3 +76,25 @@ body{
     cursor: pointer;
 
 }
+
+td.empty{
+    background-color: white;
+}
+td.start{
+    background-color: lightgreen;
+}
+td.end{
+    background-color: lightcoral;
+}
+td.path{
+    background-color: red;
+}
+td.next{
+    background-color: orange;
+}
+td.seen{
+    background-color: yellow;
+}
+td.rat{
+    background-color: blue !important;
+}
