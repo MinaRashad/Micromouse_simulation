@@ -3,27 +3,21 @@ class Rat{
         this.name = name;
         this.position = [15, 15];
         this.finished = false;
+        this.goal = null; // goal location is unknown
 
     }
 
     // sensors
     get_available_moves(maze){
-        console.log('Getting available moves...');
         let moves = [];
         let connections = maze[this.position[1]][this.position[0]].connections;
-        let current_g = maze[this.position[1]][this.position[0]].g || 0;
+        let current_g = maze[this.position[1]][this.position[0]].g;
         
         for(const direction of Object.keys(connections)){
 
             if(connections[direction]){
-                console.log(`Can move ${direction}`);
-                let new_position = connections[direction];
-                console.log(maze[new_position.y][new_position.x]);
-                if(!maze[new_position.y][new_position.x].g || maze[new_position.y][new_position.x].g > current_g + 1){
-                        moves.push(new_position); // only add the move if it improves the g cost
-                        maze[new_position.y][new_position.x].best_parent = this.position;
-                        maze[new_position.y][new_position.x].g = current_g + 1;
-                }
+                console.log(`Can move ${direction}, g=${current_g}`);
+                moves.push(new_position);                
             }
         }
         return moves;
@@ -73,34 +67,7 @@ class Rat{
 
     // algorithm
     step(next_moves_stack){
-        if(this.finished) return;
-        // this is how the rat thinks
-        if(maze[this.position[1]][this.position[0]].state === 'end'){
-            document.getElementById('status').innerText = `Rat reached the goal at (${this.position[0]}, ${this.position[1]})!`;
-        }
-        console.log('Rat is thinking...');
-
-        let available_moves = this.get_available_moves(maze);
-        console.log(`Available moves: ${available_moves.map(m => `(${m.x}, ${m.y})`).join(', ')}`);
-        for(const move of available_moves){
-            next_moves_stack.push(move);
-            if(maze[move.y][move.x].state !== 'end') maze[move.y][move.x].state = 'next';
-            else{
-                console.log('Goal found!');
-                next_moves_stack = [move]; // clear the stack and just go to the goal
-                this.finished = true;
-                break;
-            }
-        }
-        renderMaze();
-
-        if(next_moves_stack.length === 0){
-            document.getElementById('status').innerText = `No more moves available. Rat is stuck at (${this.position[0]}, ${this.position[1]})`;
-            return;
-        }
-        let next_move = next_moves_stack.pop();
-        console.log(`Rat decided to move to (${next_move.x}, ${next_move.y})`);
-        this.got_to([next_move.x, next_move.y]);
+        // to do: implement A* search algorithm
 
     }
     

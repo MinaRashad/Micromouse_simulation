@@ -30,18 +30,19 @@ function start(){
             document.getElementById('status').innerText = `Rat reached the goal at (${rat.position[0]}, ${rat.position[1]})!`;
             displayPath(rat);
         }
-    }, 100)
+    }, 10)
 }
 
 function displayPath(rat){
     let interval = setInterval(()=>{
         let current_position = rat.position;
         let next_move = maze[current_position[1]][current_position[0]].best_parent;
+        console.log(maze[current_position[1]][current_position[0]]);
         if(next_move === null){
             clearInterval(interval);
             return;
         }
-        rat.got_to([next_move.x, next_move.y], new_state='path');
+        rat.got_to(next_move, new_state='path');
 
     }, 100);    
 }
