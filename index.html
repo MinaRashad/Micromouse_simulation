@@ -20,7 +20,12 @@
         <label>Load Configuration:</label><select id="configSelect">
             <option value="custom">custom</option>
         </select>
-        <p id="status"></p>
+        <label>Search Algorithm:</label> <select id="algorithmSelect">
+            <option value="A_star">A* (only used if the maze is explored)</option>
+            <option value="floodfill">floodfill (used when the maze is unknown)</option>
+        </select>
+                <p id="status">Status:</p>
+
     </div>
     <script src="maze.js"></script>
     <script src="rat.js"></script>

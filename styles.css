@@ -26,16 +26,16 @@ body{
 }
 #controls{
     position: absolute;
-    top: 50%;
+    top: 30%;
     left: 5%;
     width: 20%;
-    height: 30%;
+    height: 55%;
     border: 2px solid black;
 }
 
 #controls button{
     width: 40%;
-    height: 20%;
+    height: 5vh;
     margin: 5%;
     font-size: 1vw;
     font-weight: bold;
@@ -52,7 +52,7 @@ body{
 }
 #controls select{
     width: 90%;
-    height: 20%;
+    height: 5vh;
     margin: 5%;
     font-size: 1vw;
     font-weight: bold;
@@ -61,6 +61,9 @@ body{
     border-radius: 10px;
     cursor: pointer;
 }
+
+
+
 #controls select:hover{
     background-color: #bdfaff;
 }

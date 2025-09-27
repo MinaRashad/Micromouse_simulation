@@ -18,31 +18,38 @@ window.onload = function() {
 
 function start(){
     const rat = new Rat('Remy');
-    maze[rat.position[0]][rat.position[1]].state = 'rat';
     document.getElementById('status').innerText = `Rat is at (${rat.position[0]}, ${rat.position[1]})`;
     renderMaze();
 
-    let next_moves_stack = [];
-    let interval = setInterval(()=>{
-        rat.step(next_moves_stack);
-        if(rat.finished){
-            clearInterval(interval);
-            document.getElementById('status').innerText = `Rat reached the goal at (${rat.position[0]}, ${rat.position[1]})!`;
-            displayPath(rat);
-        }
-    }, 10)
+    const algorithmSelect = document.getElementById('algorithmSelect');
+    let algorithm = algorithmSelect.value;
+    console.log(`Selected algorithm: ${algorithm}`);
+    if(algorithm === 'A_star'){
+        let interval = setInterval(()=>{
+            rat.step_A_star(maze);
+            if(rat.finished){
+                clearInterval(interval);
+                displayPath(rat);
+            }
+        }, 100)
+    }
 }
 
 function displayPath(rat){
     let interval = setInterval(()=>{
         let current_position = rat.position;
+        let current_cell = maze[current_position[1]][current_position[0]];
+        current_cell.state = 'path';
         let next_move = maze[current_position[1]][current_position[0]].best_parent;
         console.log(maze[current_position[1]][current_position[0]]);
         if(next_move === null){
             clearInterval(interval);
             return;
         }
-        rat.got_to(next_move, new_state='path');
+        rat.go_to(next_move);
+        next_cell = maze[next_move[1]][next_move[0]];
+        next_cell.state = 'rat';
+        renderMaze();
 
     }, 100);    
 }

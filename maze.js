@@ -61,7 +61,8 @@ function renderMaze(){
             // on hover, display cell coordinates and g value
             td.addEventListener('mouseover', () => {
                 let g_value = cell.g === null ? '∞' : cell.g;
-                document.getElementById('status').innerText = `Cell (${cell.x}, ${cell.y}), g=${g_value}`;
+                let h_value = Math.abs(cell.x - 8) + Math.abs(cell.y - 8);
+                document.getElementById('status').innerText = `Cell (${cell.x}, ${cell.y}), g=${g_value}, h=${h_value}`;
             })
         }
         mazeTable.appendChild(tr);
