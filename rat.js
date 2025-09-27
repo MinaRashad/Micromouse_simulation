@@ -8,6 +8,30 @@ class Rat{
         this.open_list = [this.position];
         this.closed_list = [];
         this.path = [];
+
+
+        // this will be used for the floodfill algorithm
+        this.seen_maze = []; // what the rat has seen of the maze so far
+        for(let y=0; y<16; y++){
+            let row = [];
+            for(let x=0; x<16; x++){
+                let cell = new MazeCell(x, y);
+                cell.g = 0; // distance to goal
+                row.push(cell);
+            }
+            this.seen_maze.push(row);
+        }
+
+        // connect all cells in seen_maze
+        for(let y=0; y<16; y++){
+            for(let x=0; x<16; x++){
+                let cell = this.seen_maze[y][x];
+                if(y > 0) cell.connections.north = {x: x, y: y-1};
+                if(y < 15) cell.connections.south = {x: x, y: y+1};
+                if(x < 15) cell.connections.east = {x: x+1, y: y};
+                if(x > 0) cell.connections.west = {x: x-1, y: y};
+            }
+        }
     }
 
     // sensors
@@ -31,16 +55,16 @@ class Rat{
         maze[this.position[1]][this.position[0]].state = 'seen';
 
         if(direction === 'north'){
-            this.position[0] -= 1;
+            this.position[1] -= 1;
         }
         else if(direction === 'south'){
-            this.position[0] += 1;
-        }
-        else if(direction === 'east'){
             this.position[1] += 1;
         }
+        else if(direction === 'east'){
+            this.position[0] += 1;
+        }
         else if(direction === 'west'){
-            this.position[1] -= 1;
+            this.position[0] -= 1;
         }
 
         maze[this.position[1]][this.position[0]].state = 'rat';
@@ -147,4 +171,153 @@ class Rat{
         
     }
     
+
+    step_floodfill(maze){
+        if(this.finished) return;
+
+        // update the maze using sensors
+        let current_cell = maze[this.position[1]][this.position[0]]; // this is the real maze, here we "read" the sensors input
+
+
+        let seen_cell = this.seen_maze[this.position[1]][this.position[0]];
+        let direction_map = {
+                    'north': [0, -1],
+                    'south': [0, 1],
+                    'east': [1, 0],
+                    'west': [-1, 0]
+                };
+        let directions_opposite = {
+                    'north': 'south',
+                    'south': 'north',
+                    'east': 'west',
+                    'west': 'east'
+                };
+        
+        // loop through available moves and disconnect cells in seen_maze that are not available
+        let directions = ['north', 'south', 'east', 'west'];
+        for(const direction of directions){
+            if(!current_cell.connections[direction]){
+                seen_cell.connections[direction] = false;
+
+                // also disconnect the opposite direction in the neighbor cell
+                let neighbor_pos = [seen_cell.x + direction_map[direction][0], seen_cell.y + direction_map[direction][1]];
+                if(neighbor_pos[0] >= 0 && neighbor_pos[0] < 16 && neighbor_pos[1] >= 0 && neighbor_pos[1] < 16){
+                    let opposite_direction = directions_opposite[direction];
+                    let neighbor_cell = this.seen_maze[neighbor_pos[1]][neighbor_pos[0]];
+                    neighbor_cell.connections[opposite_direction] = false;
+                }
+            }
+        }
+
+        // flood fill
+        let flood_queue = [[8,8]]; // start floodfill from the center
+        let visited = new Set();
+
+        while(flood_queue.length > 0){
+            let pos = flood_queue.shift();
+            let key = `${pos[0]},${pos[1]}`;
+            visited.add(key);
+
+            let cell = this.seen_maze[pos[1]][pos[0]];
+
+            // now we loop through the connections of this cell and update g values
+            for(const direction of Object.keys(cell.connections)){
+                let neighbor_cell = cell.connections[direction];
+               
+                // if the neighbor cell is not connected, skip it
+                if (neighbor_cell) {
+                    
+                    let neighbor_pos = [cell.x + direction_map[direction][0], cell.y + direction_map[direction][1]];
+                    let neighbor_key = `${neighbor_pos[0]},${neighbor_pos[1]}`;
+                    if (!visited.has(neighbor_key)) {
+                        // update g value
+                        let neighbor_cell = this.seen_maze[neighbor_pos[1]][neighbor_pos[0]];
+                        neighbor_cell.g = cell.g + 1;
+                        flood_queue.push(neighbor_pos);
+                        visited.add(neighbor_key);
+
+                        maze[neighbor_pos[1]][neighbor_pos[0]].g = neighbor_cell.g; // also update the real maze for visualization
+                    }
+                }
+                
+            }
+        }
+        
+
+        // now move to the neighbor with the lowest g value
+        let min_g = Infinity;
+        let best_direction = null;
+        debugger
+        for(const direction of Object.keys(seen_cell.connections)){
+            let neighbor_cell_position = seen_cell.connections[direction];
+            if(!neighbor_cell_position) continue;
+            let neighbor_cell = this.seen_maze[neighbor_cell_position?.y][neighbor_cell_position?.x] || null;
+            if(neighbor_cell !== null && neighbor_cell.g !== null && neighbor_cell.g < min_g){
+                min_g = neighbor_cell.g;
+                best_direction = direction;
+            }
+            // if equal, choose randomly (to avoid oscillation)
+            else if(neighbor_cell !== null && neighbor_cell.g !== null && neighbor_cell.g === min_g){
+                if(Math.random() < 0.5){
+                    best_direction = direction;
+                }
+            }
+
+        }
+        
+
+        if(best_direction){
+            this.move(best_direction);
+            document.getElementById('status').innerText = `Rat moved to (${this.position[0]}, ${this.position[1]})`;
+        }
+
+        if(this.position[0] === 8 && this.position[1] === 8){
+            this.finished = true;
+            document.getElementById('status').innerText = `Rat reached the goal at (${this.position[0]}, ${this.position[1]})`;
+            return;
+        }
+
+        // for visualization, show the current path of least resistance
+        // first clear all previous path states
+        for(let y=0; y<16; y++){
+            for(let x=0; x<16; x++){
+                let cell = maze[y][x];
+                if(cell.state === 'path'){
+                    cell.state = 'empty';
+                }  
+            }
+        }
+        let end = [8, 8];
+        let path_pos = this.position;
+        let seen = new Set();
+        while(!(path_pos[0] === end[0] && path_pos[1] === end[1])){
+            let path_cell = maze[path_pos[1]][path_pos[0]];
+            if(path_cell.state === 'empty')  path_cell.state = 'path';
+            // find the neighbor with the lowest g value
+            let min_g = Infinity;
+            let next_pos = null;
+            for(const direction of Object.keys(path_cell.connections)){
+                let neighbor_cell_position = path_cell.connections[direction];
+                if(!neighbor_cell_position) continue;
+                let neighbor_cell = maze[neighbor_cell_position.y][neighbor_cell_position.x];
+                if(neighbor_cell.g !== null && neighbor_cell.g < min_g){
+                    min_g = neighbor_cell.g;
+                    next_pos = [neighbor_cell.x, neighbor_cell.y];
+                }
+                else if(neighbor_cell.g !== null && neighbor_cell.g === min_g){
+                    if(Math.random() < 0.5){
+                        next_pos = [neighbor_cell.x, neighbor_cell.y];
+                    }
+                }
+            }
+            if(next_pos === null) break; // no where to go
+            path_pos = next_pos;
+            let key = `${path_pos[0]},${path_pos[1]}`;
+            if(seen.has(key)) break; // avoid infinite loop
+            seen.add(key);
+        }
+
+
+        renderMaze();
+    }
 }

@@ -11,8 +11,6 @@ class MazeCell {
     }
     connect(direction, cell) {
         this.connections[direction] = {x: cell.x, y: cell.y};
-        const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' };
-        cell.connections[opposite[direction]] = {x: this.x, y: this.y};
     }
     disconnect(direction) {
         const cell = this.connections[direction];

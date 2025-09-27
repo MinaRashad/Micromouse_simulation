@@ -33,6 +33,15 @@ function start(){
             }
         }, 100)
     }
+    else if(algorithm === 'floodfill'){
+        let interval = setInterval(()=>{
+            rat.step_floodfill(maze);
+            if(rat.finished){
+                clearInterval(interval);
+                //displayPath(rat);
+            }
+        }, 100)
+    }
 }
 
 function displayPath(rat){
